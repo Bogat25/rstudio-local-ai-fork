@@ -18,7 +18,7 @@ Like rgui.ps1, keeps builds, downloads and logs outside the checkout.
 
 Requires the repository's Windows build dependencies, MSVC 14.5 and JDK 17.
 R is copied from -RHome (or an installed R), including its license notices.
-The installer never contains models; the assistant offers its first-run download.
+Add -Offline to installer/test -Installer to bundle and verify both models.
 #>
 [CmdletBinding()]
 param(
@@ -32,6 +32,7 @@ param(
     [string]$Version = '',
     [string]$InnoSetup = '',
     [switch]$NoModel,
+    [switch]$Offline,
     [switch]$Real,
     [switch]$Gui,
     [switch]$Installer,
@@ -42,6 +43,8 @@ Set-StrictMode -Version 2.0
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 $Repo = $PSScriptRoot
+. (Join-Path $Repo 'release\offline.ps1')
+if ($Offline -and $NoModel) { throw '-Offline and -NoModel cannot be combined.' }
 if (-not $BuildRoot) {
     $BuildRoot = if (Test-Path 'D:\') { 'D:\rstudio-build' } else { Join-Path $env:SystemDrive 'rstudio-build' }
 }
@@ -69,10 +72,10 @@ $LlamaSha = '569d19826f3fb00a3fc2df7bd68ab9ad33e5c0d6d69ce022b24372700cee7931'
 $InnoFile = 'innosetup-7.1.0-x64.exe'
 $InnoUrl = 'https://github.com/jrsoftware/issrc/releases/download/is-7_1_0/' + $InnoFile
 $InnoSha = '0362a383ed217d4c4239b5933866dd96d3eb2102737da92f80f6057a4b40df2f'
-$Models = @(
-    @{ Name='Qwen3.5-4B-Q4_K_M.gguf'; Remote='Qwen3.5-4B-Q4_K_M.gguf'; Size=2740937888L; Sha='00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4' },
-    @{ Name='Qwen3.5-4B-mmproj-F16.gguf'; Remote='mmproj-F16.gguf'; Size=672423616L; Sha='cd88edcf8d031894960bb0c9c5b9b7e1fea6ebee02b9f7ce925a00d12891f864' }
-)
+$AssetSpec = Get-Content (Join-Path $Repo 'release\assets.json') -Raw | ConvertFrom-Json
+$Models = @($AssetSpec.assets | ForEach-Object {
+    @{ Name=$_.name; Remote=$_.remote; Size=[long]$_.bytes; Sha=$_.sha256 }
+})
 
 function Say([string]$Message) { Write-Host "==> $Message" -ForegroundColor Cyan }
 
@@ -368,7 +371,7 @@ function Invoke-Fetch {
     $null = Install-Inno
     if (-not $NoModel) {
         foreach ($model in $Models) {
-            $null = Get-VerifiedDownload ('https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/resolve/main/' + $model.Remote) $model.Name $model.Sha $model.Size
+            $null = Get-VerifiedDownload ("https://huggingface.co/$($AssetSpec.repository)/resolve/$($AssetSpec.revision)/" + $model.Remote) $model.Name $model.Sha $model.Size
         }
     }
     Say "downloads verified in $Cache"
@@ -556,9 +559,16 @@ function Invoke-Installer {
     $ggufs = @(Get-ChildItem -LiteralPath $Stage -Recurse -File -Filter '*.gguf*')
     if ($ggufs.Count) { throw 'Installer staging unexpectedly contains model files.' }
     New-Item -ItemType Directory -Path $InstallerDir -Force | Out-Null
-    Invoke-Logged $iscc @("/DAppVersion=$($ver.Text)","/DNumericVersion=$($ver.Numeric)","/DStageDir=$Stage","/DOutputDir=$InstallerDir",(Join-Path $Repo 'package\windows\rstudio-ai.iss')) $Repo 'installer'
-    $exe = Join-Path $InstallerDir ("RStudio-$($ver.Text)-setup.exe")
+    $offlineArguments = @()
+    if ($Offline) {
+        $offlineArguments = @(Get-OfflineInstallerArguments -CacheDirectory $Cache -OutputDirectory (Join-Path $BuildRoot 'offline') -ModelDestination '{app}\work\data\local-assistant\models')
+    }
+    $arguments = @("/DAppVersion=$($ver.Text)","/DNumericVersion=$($ver.Numeric)","/DStageDir=$Stage","/DOutputDir=$InstallerDir") + $offlineArguments + @((Join-Path $Repo 'package\windows\rstudio-ai.iss'))
+    Invoke-Logged $iscc $arguments $Repo 'installer'
+    $suffix = if ($Offline) { '-offline' } else { '' }
+    $exe = Join-Path $InstallerDir ("RStudio-$($ver.Text)$suffix-setup.exe")
     if (-not (Test-Path -LiteralPath $exe)) { throw 'Installer compiler returned success but produced no setup EXE.' }
+    Assert-InstallerSize -Path $exe
     Write-Checksum $exe
     Say "installer: $exe; checksum: $exe.sha256"
 }
@@ -586,7 +596,9 @@ function Invoke-Test {
         Invoke-Logged $Node @((Join-Path $Repo 'package\windows\test-runtime.cjs'),$Dist,$BuildRoot) $Repo 'runtime-test'
     }
     if ($Installer) {
-        Invoke-Logged 'powershell.exe' @('-NoProfile','-ExecutionPolicy','Bypass','-File',(Join-Path $Repo 'package\windows\test-installer.ps1'),'-BuildRoot',$BuildRoot) $Repo 'installer-test'
+        $arguments = @('-NoProfile','-ExecutionPolicy','Bypass','-File',(Join-Path $Repo 'package\windows\test-installer.ps1'),'-BuildRoot',$BuildRoot,'-RHome',$RHome,'-ToolsRoot',$ToolsRoot)
+        if ($Offline) { $arguments += '-Offline' }
+        Invoke-Logged 'powershell.exe' $arguments $Repo 'installer-test'
     }
 }
 

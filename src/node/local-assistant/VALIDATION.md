@@ -1,5 +1,27 @@
 # Windows implementation and validation, 2026-10-03
 
+## Complete offline installers and SourceForge, 2026-10-23
+
+The complete offline EXE compiled locally to **4,000,699,419 bytes**, below the
+shared 4,100,000,000-byte release budget. This variant uses normal LZMA2
+application compression and stores the two pinned model files without
+compression. The slim installer remains available.
+
+The local TypeScript check passed; Node tests had **21 passes and one opt-in
+skip**; workflow/helper checks had **15 passes**. All **28 installer checks**
+passed under a separate application identity, including installed model hashes,
+real CPU text and picture inference, packaged IDE launch, bundled R execution,
+offline Chat controls, upgrade preservation and uninstall that retains custom
+models, settings, notes and history. Shared release helper regressions also
+cover publication ordering, failures, retention and credential-safe errors.
+
+This packaging pass used the existing staged native/GWT desktop; it did not
+repeat the complete native/GWT build or full assistant GUI matrix. The tag
+workflow builds its source before packaging. Authenticated SourceForge upload,
+default selection and remote cleanup require the new account/project and
+GitHub environment configuration and have not been run. No hosted workflow or
+remote release was published.
+
 Documentation review, 2026-10-07: this is a dated implementation record for the
 independent RStudio hard fork (formerly packaged as RStudio AI). The primary
 release now uses the per-user Inno installer; earlier NSIS limitations below describe that separate inherited route.

@@ -1,15 +1,18 @@
-param([string]$BuildRoot = 'D:\rstudio-build')
+param([string]$BuildRoot = 'D:\rstudio-build', [switch]$Offline, [string]$RHome = '', [string]$ToolsRoot = '')
 Set-StrictMode -Version 2.0
 $ErrorActionPreference = 'Stop'
 $root = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
-. (Join-Path $root 'rstudio.ps1') -BuildRoot $BuildRoot
+. (Join-Path $root 'rstudio.ps1') -BuildRoot $BuildRoot -Offline:$Offline -RHome $RHome -ToolsRoot $ToolsRoot
 Initialize-Toolchain
 Require-BuildTools
-$setups = @(Get-ChildItem -LiteralPath $InstallerDir -Filter 'RStudio-*-setup.exe' | Sort-Object LastWriteTimeUtc -Descending)
+$pattern = if ($Offline) { 'RStudio-*-offline-setup.exe' } else { 'RStudio-*-setup.exe' }
+$setups = @(Get-ChildItem -LiteralPath $InstallerDir -Filter $pattern |
+    Where-Object { $Offline -or $_.Name -notlike '*-offline-setup.exe' } | Sort-Object LastWriteTimeUtc -Descending)
 if (-not $setups.Count) { throw 'Build an installer first with .\rstudio installer.' }
 $production = $setups[0]
 $versionText = $production.BaseName.Substring('RStudio-'.Length)
 $versionText = $versionText.Substring(0,$versionText.Length - '-setup'.Length)
+if ($Offline) { $versionText = $versionText.Substring(0,$versionText.Length - '-offline'.Length) }
 $script:Version = $versionText
 $versionInfo = Resolve-Version
 $test = Join-Path $BuildRoot ('installer-test-' + [guid]::NewGuid().ToString('N'))
@@ -25,10 +28,16 @@ $elevated = [Security.Principal.WindowsPrincipal]::new([Security.Principal.Windo
 Write-Host "Installer test caller elevated: $elevated"
 # Use the production payload and packaging source with a separate identity.
 # An installed RStudio and its registration are never replaced or removed.
-Invoke-Logged $compiler @("/DAppVersion=$versionText","/DNumericVersion=$($versionInfo.Numeric)",
+$arguments = @("/DAppVersion=$versionText","/DNumericVersion=$($versionInfo.Numeric)",
     "/DAppIdValue={{$identifier}","/DAppNameValue=RStudio Test $identifier",
-    "/DStageDir=$Stage","/DOutputDir=$test",(Join-Path $root 'package\windows\rstudio-ai.iss')) $root 'installer-fixture'
-$setup = Join-Path $test ("RStudio-$versionText-setup.exe")
+    "/DStageDir=$Stage","/DOutputDir=$test")
+if ($Offline) {
+    $arguments += Get-OfflineInstallerArguments -CacheDirectory $Cache -OutputDirectory $test -ModelDestination '{app}\work\data\local-assistant\models'
+}
+$arguments += Join-Path $root 'package\windows\rstudio-ai.iss'
+Invoke-Logged $compiler $arguments $root 'installer-fixture'
+$suffix = if ($Offline) { '-offline' } else { '' }
+$setup = Join-Path $test ("RStudio-$versionText$suffix-setup.exe")
 $passed = 0
 $succeeded = $false
 function Check([string]$Name, [bool]$Condition) {
@@ -53,7 +62,14 @@ try {
     $numericVersion = '{0}.{1}.{2}.{3}' -f $setupVersion.FileMajorPart,$setupVersion.FileMinorPart,$setupVersion.FileBuildPart,$setupVersion.FilePrivatePart
     Check 'installer numeric metadata preserves the Windows revision' ([version]$numericVersion -eq [version]$versionInfo.Numeric)
     Check 'desktop executable product metadata uses the RStudio name' ((Get-Item -LiteralPath (Join-Path $app 'RStudio\rstudio.exe')).VersionInfo.ProductName -eq 'RStudio')
-    Check 'models excluded from installation' (@(Get-ChildItem -LiteralPath $app -Recurse -File -Filter '*.gguf*').Count -eq 0)
+    if ($Offline) {
+        Assert-InstalledModels -Directory (Join-Path $app 'work\data\local-assistant\models')
+        Check 'both offline models match their size and SHA-256 pins' $true
+        & python (Join-Path $root 'release\smoke-model.py') --server (Join-Path $app 'RStudio\resources\app\bin\local-assistant\llama\llama-server.exe') --models (Join-Path $app 'work\data\local-assistant\models') --log (Join-Path $test 'model-smoke.log')
+        if ($LASTEXITCODE -ne 0) { throw 'Installed model inference failed.' }
+    } else {
+        Check 'slim installer excludes models' (@(Get-ChildItem -LiteralPath $app -Recurse -File -Filter '*.gguf*').Count -eq 0)
+    }
     Invoke-Logged $Node @((Join-Path $root 'package\windows\test-runtime.cjs'),$app,$BuildRoot,'--installed-runtime') $root 'installed-runtime-test'
     Check 'installed launcher opens the IDE, bundled R, usable temp space and offline Chat' $true
     $work = Join-Path $app 'work'
@@ -66,6 +82,7 @@ try {
     $partial = "$model.part"
     foreach ($f in $model,$partial) { Set-Content -LiteralPath $f -Value 'test download' }
     Run-Setup 'upgrade'
+    if ($Offline) { Assert-InstalledModels -Directory (Join-Path $app 'work\data\local-assistant\models') }
     foreach ($f in $prompt,$settings,$notes,$history,$model,$partial) {
         Check ('upgrade preserves ' + [IO.Path]::GetFileName($f)) (Test-Path -LiteralPath $f)
     }
@@ -81,7 +98,8 @@ try {
     Invoke-BoundedProcess $uninstall @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',"/LOG=`"$uninstallLog`"") 120 "uninstall; log $uninstallLog"
     Check 'uninstall completes' $true
     Check 'uninstall removes program' (-not (Test-Path (Join-Path $app 'RStudio\rstudio.exe')))
-    Check 'uninstall removes downloaded model and partial file' (-not (Test-Path $model) -and -not (Test-Path $partial))
+    Check 'uninstall preserves custom model and partial file' ((Test-Path $model) -and (Test-Path $partial))
+    Check 'uninstall removes owned default model' (-not (Test-Path (Join-Path $work 'data\local-assistant\models\Qwen3.5-4B-Q4_K_M.gguf')))
     foreach ($f in $settings,$notes,$history) { Check ('uninstall preserves ' + [IO.Path]::GetFileName($f)) (Test-Path -LiteralPath $f) }
     Check 'uninstall removes test registration' (-not (Test-Path -LiteralPath $registry))
     Write-Host "$passed installer checks passed."

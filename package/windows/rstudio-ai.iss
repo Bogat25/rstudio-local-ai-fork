@@ -17,6 +17,11 @@
 #ifndef AppNameValue
   #define AppNameValue "RStudio"
 #endif
+#ifdef OfflineModelsInclude
+  #define InstallerSuffix "-offline"
+#else
+  #define InstallerSuffix ""
+#endif
 
 [Setup]
 ; Stable and distinct from both upstream RStudio and RGui AI.
@@ -35,14 +40,17 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0.18362
 OutputDir={#OutputDir}
-OutputBaseFilename=RStudio-{#AppVersion}-setup
+OutputBaseFilename=RStudio-{#AppVersion}{#InstallerSuffix}-setup
 SetupIconFile=..\..\src\node\desktop\resources\icons\RStudio.ico
 UninstallDisplayIcon={app}\RStudio\rstudio.exe
 UninstallDisplayName={#AppNameValue} {#AppVersion}
 LicenseFile={#StageDir}\RStudio\resources\app\COPYING
-; The runtime includes Electron and Quarto; fast compression keeps local
-; rebuilds practical while retaining the same LZMA2 installer format as RGui.
+; Compress the application more tightly to leave room for both offline models.
+#ifdef OfflineModelsInclude
+Compression=lzma2/normal
+#else
 Compression=lzma2/fast
+#endif
 SolidCompression=yes
 WizardStyle=modern
 CloseApplications=yes
@@ -58,7 +66,7 @@ Type: files; Name: "{autodesktop}\RStudio AI.lnk"; Check: UpgradingRenamedFork
 #endif
 
 [Files]
-; Work, settings, history and model files are never installation payloads.
+; User work is excluded; offline model payloads are added explicitly below.
 Source: "{#StageDir}\RStudio\*"; DestDir: "{app}\RStudio"; Excludes: "\resources\app\bin\local-assistant\system_prompt.txt,\resources\app\bin\local-assistant\context\*"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "{#StageDir}\R\*"; DestDir: "{app}\R"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "{#StageDir}\Start-RStudio.cmd"; DestDir: "{app}"; Flags: ignoreversion
@@ -71,8 +79,10 @@ Name: "{app}\work\data\local-assistant\context"
 
 [UninstallDelete]
 ; Remove first-run downloads and scratch files; preserve coursework and settings.
-Type: files; Name: "{app}\work\data\local-assistant\models\*.gguf"
-Type: files; Name: "{app}\work\data\local-assistant\models\*.gguf.part"
+Type: files; Name: "{app}\work\data\local-assistant\models\Qwen3.5-4B-Q4_K_M.gguf"
+Type: files; Name: "{app}\work\data\local-assistant\models\Qwen3.5-4B-Q4_K_M.gguf.part"
+Type: files; Name: "{app}\work\data\local-assistant\models\Qwen3.5-4B-mmproj-F16.gguf"
+Type: files; Name: "{app}\work\data\local-assistant\models\Qwen3.5-4B-mmproj-F16.gguf.part"
 Type: filesandordirs; Name: "{app}\work\tmp"
 
 [Icons]
@@ -81,6 +91,10 @@ Name: "{autodesktop}\{#AppNameValue}"; Filename: "{app}\Start-RStudio.cmd"; Work
 
 [Run]
 Filename: "{app}\Start-RStudio.cmd"; WorkingDir: "{app}"; Description: "Start {#AppNameValue} now"; Flags: postinstall nowait skipifsilent runminimized shellexec
+
+#ifdef OfflineModelsInclude
+  #include OfflineModelsInclude
+#endif
 
 [Code]
 function UpgradingRenamedFork: Boolean;

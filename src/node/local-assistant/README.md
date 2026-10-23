@@ -18,12 +18,12 @@ retains the conversation; New chat clears it. Select **None** to
 stop the backend and remove Chat commands. Posit Assistant remains a separate
 provider with its existing installation and sign-in behavior.
 
-The first opening offers the model and picture reader download, about 3.4 GB,
-once. Download model can resume it later. Stop pauses downloads or cancels an
+The complete SourceForge offline installer includes both models. Slim packages
+offer the model and picture reader download, about 3.4 GB, once. Download model can resume it later. Stop pauses downloads or cancels an
 answer. Files download to `.part`, resume with HTTP Range and receive their
 final names only after matching the pinned SHA-256. Free space is checked
-first. Models live in the selected writable data directory and are never included
-in the installer. With the packaged launcher, that data directory is under `work`.
+first. Models live in the selected writable data directory. With the packaged
+launcher, that directory is under `work`. See [release setup](../../../release/SOURCEFORGE.md).
 
 After downloading, questions, course notes and pictures stay on the computer.
 Both services bind to `127.0.0.1`. The CPU model port defaults to **18713**,

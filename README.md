@@ -24,13 +24,13 @@ are preserved.
 
 The default **Local model (offline)** provider runs **Qwen3.5-4B Q4_K_M** and its
 multimodal projector through the bundled **llama.cpp CPU runtime**. It requires
-no cloud AI account, API key, GPU, or separately installed Node. Initial downloads
-need Internet access; normal local inference works offline afterward. Inherited
+no cloud AI account, API key, GPU, or separately installed Node. Slim-package downloads
+need Internet access; the complete installer includes the offline model files. Inherited
 cloud integrations remain separate optional providers with their own data flows.
 
 ## Install and start
 
-1. Choose `RStudio-<version>-setup.exe` and its SHA-256 file from a successful
+1. Follow the SourceForge link for `RStudio-<version>-offline-setup.exe` and its SHA-256 file from a successful
    version-tag release in this repository, when available.
 2. Run the installer and choose a writable destination. It installs for the
    current user without requesting administrator permissions. Packages are unsigned.
@@ -39,8 +39,8 @@ cloud integrations remain separate optional providers with their own data flows.
    to select bundled R and the intended data folders.
 4. Open or close Chat with **Ctrl+Shift+T**. In
    **Global Options > Assistant**, select **Local model (offline)** if needed.
-5. Accept the initial base-model and picture-reader download (about **3.4 GB**).
-   Ask a question with **Send** or **Ctrl+Enter**.
+5. The offline installer includes the base model and picture reader.
+   Ask a question with **Send** or **Ctrl+Enter** without an initial model download.
 
 The product name is **RStudio**, without an AI suffix. Existing installations keep
 their upgrade identity and data; internal `RStudio` directories and
@@ -69,17 +69,18 @@ guide, then run from this checkout:
 
 ```powershell
 .\rstudio.cmd doctor -BuildRoot C:\rstudio-build -ToolsRoot C:\rstudio-tools
-.\rstudio.cmd fetch -NoModel -BuildRoot C:\rstudio-build -ToolsRoot C:\rstudio-tools
+.\rstudio.cmd fetch -BuildRoot C:\rstudio-build -ToolsRoot C:\rstudio-tools
 .\rstudio.cmd full -BuildRoot C:\rstudio-build -ToolsRoot C:\rstudio-tools
 .\rstudio.cmd test -BuildRoot C:\rstudio-build -ToolsRoot C:\rstudio-tools
-.\rstudio.cmd installer -Version 0.1.0 -BuildRoot C:\rstudio-build -ToolsRoot C:\rstudio-tools
+.\rstudio.cmd installer -Offline -Version 0.1.0 -BuildRoot C:\rstudio-build -ToolsRoot C:\rstudio-tools
 ```
 
 `0.1.0` is an example fork version. BuildRoot must be outside the source checkout
 and contain no spaces or shell metacharacters. The installer rebuilds optimized
-desktop resources, includes R, and excludes model weights. The app downloads
-models on first use. A model-inclusive portable copy is available through the
-build helper.
+desktop resources, includes R, and bundles both models with `-Offline`.
+Omit `-Offline` for a slim first-use-download installer. A model-inclusive
+portable copy is also available through the build helper.
+See [SourceForge release setup](release/SOURCEFORGE.md) for automatic publishing.
 
 ## Documentation
 

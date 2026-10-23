@@ -12,11 +12,11 @@ The default build root is `D:\rstudio-build`, or `C:\rstudio-build` without D:.
 
 ```powershell
 .\rstudio doctor
-.\rstudio fetch -NoModel
+.\rstudio fetch
 .\rstudio full
 .\rstudio package -NoModel
 .\rstudio run
-.\rstudio installer -Version 0.1.0
+.\rstudio installer -Offline -Version 0.1.0
 ```
 
 For everyday editing, `./rstudio dev` rebuilds with GWT's draft compiler,
@@ -55,7 +55,7 @@ Only processes belonging to this build root are stopped before relinking.
 | `full`, `quick` | `build` and synchronized `tree` |
 | `fetch` | verified `cache`, per-user compiler in `tools` |
 | `package` | `dist`, `RStudio-portable.zip` and `.sha256` |
-| `installer -Version 0.1.0` | `installer\RStudio-0.1.0-setup.exe` and `.sha256` |
+| `installer -Offline -Version 0.1.0` | `installer\RStudio-0.1.0-offline-setup.exe` and `.sha256` |
 | `test` | test output under `logs` |
 
 The portable layout contains `RStudio`, a copied `R` runtime with its licenses,
@@ -73,7 +73,7 @@ assistant prompt is `work\data\local-assistant\system_prompt.txt` after first us
 `fetch` without `-NoModel` also downloads the pinned model and picture reader
 (about 3.4 GB). `package` includes these verified files for an offline USB copy;
 `package -NoModel` omits them from the ZIP. The app offers its normal first-run
-model download when needed. An installer always excludes GGUF files.
+model download when needed. `installer -Offline` bundles both verified GGUF files. Omit `-Offline` for a slim installer.
 
 ```powershell
 .\rstudio fetch
@@ -93,8 +93,8 @@ directory; you can choose another writable directory, including a USB stick.
 Its application ID is distinct from upstream RStudio and RGui AI.
 
 Upgrades preserve `work`, customized assistant prompts and bundled context.
-Uninstall removes program files, the default downloaded `*.gguf`/`*.gguf.part`
-files and scratch files. It preserves coursework, preferences and R history.
+Uninstall removes program files, the two pinned default model files, their
+partials, and scratch files. Other custom models are preserved. It preserves coursework, preferences and R history.
 Models in a custom external directory remain the user's responsibility.
 The existing upstream NSIS packaging remains available separately.
 
@@ -104,23 +104,20 @@ The existing upstream NSIS packaging remains available separately.
 tags such as `v0.1.1`, `v0.1.8.1`, `v0.2.0-rc.1` or `0.1.1`. It validates the version,
 installs the Windows build dependencies, builds the optimized desktop, and
 checks version conversion, assistant protocols, packaged startup and installer
-installation, upgrades and removal. The installer includes R 4.6.1 and excludes
-the model downloads.
-
-Open **Actions > Windows installer > the successful tag run > Artifacts** and
-download `RStudio-<version>-windows-x64`. Extract the ZIP to get the setup
-EXE and its SHA-256 file. Artifacts are retained for 90 days, subject to the
-repository's retention policy. A separate job creates a GitHub release with
-the setup EXE and checksum; suffix versions are prereleases. The workflow uses
-GitHub's job token and requires no custom personal access token. See the
-[release guide](docs/fork/RELEASING.md) for tag requirements and publishing limits.
+installation, upgrades and removal. Hosted installers include R and both verified
+models. A separate job publishes the installer to SourceForge, selects the
+latest stable download, and removes superseded files within its release channel.
+GitHub releases retain notes, download links, and the checksum. Temporary
+Actions installer artifacts expire after one day. See the
+[SourceForge setup guide](release/SOURCEFORGE.md) for the required account,
+projects, and GitHub environment settings.
 
 ## Checks and cleanup
 
 ```powershell
 .\rstudio test
 .\rstudio test -Gui
-.\rstudio test -Installer
+.\rstudio test -Installer -Offline
 .\rstudio clean
 ```
 

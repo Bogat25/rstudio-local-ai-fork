@@ -157,8 +157,10 @@ endif()
         if (-not $timedOut -or $watch.Elapsed.TotalSeconds -gt 10) { throw 'Child process deadline failed.' }
         $childId = [int](Get-Content -LiteralPath $pidFile)
         $remaining = Get-Process -Id $childId -ErrorAction SilentlyContinue
-        if ($remaining) {
-            Stop-Process -Id $childId -Force
+        # taskkill can return while Windows is finishing process teardown.
+        # Await that exit before declaring a leak or racing Stop-Process.
+        if ($remaining -and -not $remaining.WaitForExit(2000)) {
+            Stop-Process -InputObject $remaining -Force -ErrorAction SilentlyContinue
             throw 'Timed-out child process was left running.'
         }
     }
