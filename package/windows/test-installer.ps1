@@ -5,12 +5,12 @@ $root = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
 . (Join-Path $root 'rstudio.ps1') -BuildRoot $BuildRoot -Offline:$Offline -RHome $RHome -ToolsRoot $ToolsRoot
 Initialize-Toolchain
 Require-BuildTools
-$pattern = if ($Offline) { 'RStudio-*-offline-setup.exe' } else { 'RStudio-*-setup.exe' }
+$pattern = if ($Offline) { 'R-IDE-Local-AI-*-offline-setup.exe' } else { 'R-IDE-Local-AI-*-setup.exe' }
 $setups = @(Get-ChildItem -LiteralPath $InstallerDir -Filter $pattern |
     Where-Object { $Offline -or $_.Name -notlike '*-offline-setup.exe' } | Sort-Object LastWriteTimeUtc -Descending)
 if (-not $setups.Count) { throw 'Build an installer first with .\rstudio installer.' }
 $production = $setups[0]
-$versionText = $production.BaseName.Substring('RStudio-'.Length)
+$versionText = $production.BaseName.Substring('R-IDE-Local-AI-'.Length)
 $versionText = $versionText.Substring(0,$versionText.Length - '-setup'.Length)
 if ($Offline) { $versionText = $versionText.Substring(0,$versionText.Length - '-offline'.Length) }
 $script:Version = $versionText
