@@ -25,7 +25,7 @@ if not defined RSTUDIO_TEMP_DIR if defined RSTUDIO_ORIGINAL_TMP call :selectTemp
 if not defined RSTUDIO_TEMP_DIR if defined RSTUDIO_ORIGINAL_TEMP call :selectTemp "%RSTUDIO_ORIGINAL_TEMP%\RStudio"
 if not defined RSTUDIO_TEMP_DIR if defined LOCALAPPDATA call :selectTemp "%LOCALAPPDATA%\Temp\RStudio"
 if not defined RSTUDIO_TEMP_DIR (
-    echo RStudio could not find a writable temporary folder without spaces. Set TEMP to such a folder and try again. 1>&2
+    echo R IDE Local AI could not find a writable temporary folder without spaces. Set TEMP to such a folder and try again. 1>&2
     exit /b 1
 )
 set "TMPDIR=%RSTUDIO_TEMP_DIR%"
@@ -33,6 +33,8 @@ set "TMP=%RSTUDIO_TEMP_DIR%"
 set "TEMP=%RSTUDIO_TEMP_DIR%"
 set "ELECTRON_RUN_AS_NODE="
 set "RSTUDIO_CPP_BUILD_OUTPUT="
+rem The inherited check offers official RStudio builds, which are not updates of this fork.
+set "RSTUDIO_DISABLE_CHECK_FOR_UPDATES=1"
 for %%D in ("%R_USER%" "%R_LIBS_USER%" "%RSTUDIO_CONFIG_HOME%" "%RSTUDIO_DATA_HOME%" "%TMPDIR%" "%~dp0work\data\local-assistant\context") do if not exist "%%~D" mkdir "%%~D"
 cd /d "%R_USER%"
 start "" "%~dp0RStudio\rstudio.exe" "--user-data-dir=%~dp0work\data\web-cache" %*

@@ -566,7 +566,7 @@ function Invoke-Installer {
     $arguments = @("/DAppVersion=$($ver.Text)","/DNumericVersion=$($ver.Numeric)","/DStageDir=$Stage","/DOutputDir=$InstallerDir") + $offlineArguments + @((Join-Path $Repo 'package\windows\rstudio-ai.iss'))
     Invoke-Logged $iscc $arguments $Repo 'installer'
     $suffix = if ($Offline) { '-offline' } else { '' }
-    $exe = Join-Path $InstallerDir ("RStudio-$($ver.Text)$suffix-setup.exe")
+    $exe = Join-Path $InstallerDir ("R-IDE-Local-AI-$($ver.Text)$suffix-setup.exe")
     if (-not (Test-Path -LiteralPath $exe)) { throw 'Installer compiler returned success but produced no setup EXE.' }
     Assert-InstallerSize -Path $exe
     Write-Checksum $exe
@@ -576,7 +576,7 @@ function Invoke-Installer {
 function Start-App {
     Test-Runtime $Dist
     $p = Start-Process -FilePath (Join-Path $Dist 'Start-RStudio.cmd') -WorkingDirectory $Dist -WindowStyle Hidden -PassThru
-    Say "RStudio started (launcher PID $($p.Id)). Open Chat with Ctrl+Shift+T."
+    Say "R IDE Local AI started (launcher PID $($p.Id)). Open Chat with Ctrl+Shift+T."
 }
 
 function Invoke-Test {

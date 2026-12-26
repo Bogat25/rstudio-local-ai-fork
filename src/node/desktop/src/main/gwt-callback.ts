@@ -1192,7 +1192,7 @@ export class GwtCallback extends EventEmitter {
           versionProductName +
           ' ' +
           versionProductVersion +
-          '. RStudio requires macOS 11 (Big Sur) or higher.';
+          '. R IDE Local AI requires macOS 11 (Big Sur) or higher.';
         if (this.errorPageData.get('process_error')) {
           const launch_failed = this.errorPageData.get('process_error');
           if (!launch_failed?.includes('No error available')) {
@@ -1256,8 +1256,8 @@ export class GwtCallback extends EventEmitter {
         const maxVersionStr = `${maxMajor}.${maxMinor}.${maxPatch}`;
         const versionWarning =
           `The version of R you are using (R ${rVersionStr}) is newer than the maximum ` +
-          `version of R supported by this version of RStudio (R ${maxVersionStr}). ` +
-          `A newer version of RStudio may be required to use R ${rVersionStr}.`;
+          `version of R supported by this version of R IDE Local AI (R ${maxVersionStr}). ` +
+          `A newer version of R IDE Local AI may be required to use R ${rVersionStr}.`;
 
         const existing = this.errorPageData.get('launch_failed') ?? '';
         if (existing && !existing.includes('No error available')) {

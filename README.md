@@ -1,6 +1,6 @@
-# RStudio
+# R IDE Local AI
 
-**An RStudio Desktop fork with a local assistant for R, statistics, plots, and your own reference notes.**
+**A desktop IDE for R with a local assistant for R, statistics, plots, and your own reference notes.**
 
 This repository is an independent **hard fork** of RStudio. Local AI is the main
 development goal. Long-term synchronization with the original repository is not
@@ -30,11 +30,11 @@ cloud integrations remain separate optional providers with their own data flows.
 
 ## Install and start
 
-1. Follow the SourceForge link for `RStudio-<version>-offline-setup.exe` and its SHA-256 file from a successful
+1. Follow the SourceForge link for `R-IDE-Local-AI-<version>-offline-setup.exe` and its SHA-256 file from a successful
    version-tag release in this repository, when available.
 2. Run the installer and choose a writable destination. It installs for the
    current user without requesting administrator permissions. Packages are unsigned.
-3. Launch **RStudio** through its shortcut. Portable copies use
+3. Launch **R IDE Local AI** through its shortcut. Portable copies use
    `Start-RStudio.cmd` beside the `RStudio` and `R` directories. Use this launcher
    to select bundled R and the intended data folders.
 4. Open or close Chat with **Ctrl+Shift+T**. In
@@ -42,9 +42,10 @@ cloud integrations remain separate optional providers with their own data flows.
 5. The offline installer includes the base model and picture reader.
    Ask a question with **Send** or **Ctrl+Enter** without an initial model download.
 
-The product name is **RStudio**, without an AI suffix. Existing installations keep
-their upgrade identity and data; internal `RStudio` directories and
-`Start-RStudio.cmd` remain compatible. Assistant access is through the keyboard
+Releases up to 0.1.8.2 were named RStudio. The fork is now called **R IDE Local AI**,
+because RStudio is a registered trademark of Posit Software, PBC. Existing
+installations keep their upgrade identity and data. The internal `RStudio`
+directories and `Start-RStudio.cmd` keep their names so upgrades still work. Assistant access is through the keyboard
 shortcut only (Cmd+Shift+T on macOS), including while the question box has focus.
 
 Windows 11 x64 is the validated packaging target. The inherited source tree also
@@ -107,3 +108,4 @@ The fork is distributed under **AGPLv3**; see [COPYING](COPYING). Additional
 software retains its own terms in [NOTICE](NOTICE) and component notices. Bundled
 R, llama.cpp, and downloaded models have separate licenses. The original project
 is [RStudio](https://github.com/rstudio/rstudio), maintained upstream by Posit.
+This fork is not affiliated with or endorsed by Posit Software, PBC.

@@ -13,19 +13,19 @@ taken, append `-b25` and use that actual name in `SOURCEFORGE_PROJECT`.
 SourceForge documents URL names as 3-30 letters, numbers or dashes; changing one
 later requires support, so choose it before configuring the release environment.
 
-| Field | RGui | RStudio | GUSEK |
+| Field | RGui | R IDE | GUSEK |
 | --- | --- | --- | --- |
-| Project name | RGui AI | RStudio (Local Assistant Fork) | GUSEK AI |
-| URL name | `rgui-local-ai` | `rstudio-local-assistant` | `gusek-local-ai` |
-| Homepage / source code | <https://github.com/Bogat25/RGui-fork> | <https://github.com/Bogat25/rstudio> | <https://github.com/Bogat25/Gusek> |
-| Support URL | <https://github.com/Bogat25/RGui-fork/issues> | <https://github.com/Bogat25/rstudio/issues> | <https://github.com/Bogat25/Gusek/issues> |
+| Project name | RGui AI | R IDE Local AI | GUSEK AI |
+| URL name | `rgui-local-ai` | `r-ide-local-ai` | `gusek-local-ai` |
+| Homepage / source code | <https://github.com/Bogat25/rgui-ai-fork> | <https://github.com/Bogat25/rstudio-local-ai-fork> | <https://github.com/Bogat25/gusek-ai-fork> |
+| Support URL | <https://github.com/Bogat25/rgui-ai-fork/issues> | Contact project admins, issues are off | <https://github.com/Bogat25/gusek-ai-fork/issues> |
 | Primary application license | GNU GPL v2 or later | GNU AGPL v3 | GNU GPL v3 or later |
 | Suggested tags | R, statistics, local AI, offline | R, IDE, statistics, local AI, offline | MathProg, GLPK, optimization, local AI, offline |
 
 The license entries describe the applications. Bundled R, model files,
 llama.cpp and other components keep their own licenses and notices. The
-SourceForge display name for the RStudio fork does not rename the installed
-application, which remains **RStudio**.
+RStudio fork is published as **R IDE Local AI**, because RStudio is a registered
+trademark of Posit Software, PBC.
 
 Use the following text for the short summary and full description fields.
 
@@ -43,18 +43,18 @@ Full description:
 RGui AI is an independent fork of R for Windows with a local AI assistant for statistics, R code, plots, pictures, and course notes. The complete offline installer includes R, the llama.cpp CPU runtime, Qwen3.5-4B, and its picture reader. The local assistant runs without a cloud AI account or GPU. Users review and run suggested code themselves. This is not an official R Project distribution. Source code and issue tracking are maintained on GitHub.
 ```
 
-### RStudio (Local Assistant Fork)
+### R IDE Local AI
 
 Short summary:
 
 ```text
-RStudio Desktop fork with an offline assistant for R and statistics.
+Desktop IDE for R with an offline assistant for code and statistics.
 ```
 
 Full description:
 
 ```text
-This independent RStudio Desktop fork adds a local AI assistant for R code, statistics, plots, pictures, and reference notes. The complete offline installer includes the IDE, R, the llama.cpp CPU runtime, Qwen3.5-4B, and its picture reader. The local assistant runs without a cloud AI account or GPU. Users review and run suggested code themselves. This is not an official Posit product or distribution. Source code and issue tracking are maintained on GitHub.
+R IDE Local AI is an independent fork of an open source desktop IDE for R. It adds a local AI assistant for R code, statistics, plots, pictures, and reference notes. The complete offline installer includes the IDE, R, the llama.cpp CPU runtime, Qwen3.5-4B, and its picture reader. The local assistant runs without a cloud AI account or GPU. Users review and run suggested code themselves. This is not an official Posit product or distribution. Source code and issue tracking are maintained on GitHub.
 ```
 
 ### GUSEK AI
@@ -74,7 +74,7 @@ GUSEK AI is an independent Windows MathProg and GLPK editor fork with a local AI
 For all three projects, enable **Files / Downloads**, select **Windows** as the
 supported operating system and **English** as the interface language. Suggested
 categories are Science/Engineering and Mathematics, with Software Development
-for RStudio if offered. **Beta** is a suitable initial development status for
+for the R IDE if offered. **Beta** is a suitable initial development status for
 these unsigned fork releases. Use GitHub for source and issues; a second Git
 repository, tracker or wiki on SourceForge is optional.
 
@@ -137,8 +137,8 @@ Add these **environment variables**:
 | `SOURCEFORGE_USERNAME` | SourceForge login username of the publishing account |
 
 With the proposed names, `SOURCEFORGE_PROJECT` is `rgui-local-ai` in
-`Bogat25/RGui-fork`, `rstudio-local-assistant` in `Bogat25/rstudio`, and
-`gusek-local-ai` in `Bogat25/Gusek`. Substitute any actual names that differ.
+`Bogat25/rgui-ai-fork`, `r-ide-local-ai` in `Bogat25/rstudio-local-ai-fork`, and
+`gusek-local-ai` in `Bogat25/gusek-ai-fork`. Substitute any actual names that differ.
 `SOURCEFORGE_USERNAME` is the same publishing login in all three environments.
 
 Add these **environment secrets**:
@@ -161,7 +161,7 @@ publisher job after the Windows build and checks succeed.
 
 The owner pushes the local commits and then a new unique version tag, such as
 `v0.2.0`. This starts the existing release workflow. Creating a local tag alone
-does not start a hosted workflow. RStudio also accepts four numeric components,
+does not start a hosted workflow. The R IDE also accepts four numeric components,
 such as `v0.2.0.1`; use the version format supported by that fork.
 
 The workflow:
@@ -170,7 +170,7 @@ The workflow:
 2. Builds the application and its **`-offline-setup.exe`**, including the model
    license. Models are verified before compilation and again by Inno's `Hash`
    checks. All forks share `release/assets.json` and a single-EXE size budget of
-   4,100,000,000 bytes. RStudio uses tighter application compression for this
+   4,100,000,000 bytes. The R IDE uses tighter application compression for this
    variant.
 3. Runs the repository's checks, installs under a separate test identity,
    verifies installed model hashes, exercises local text/picture inference,
@@ -236,7 +236,7 @@ Run the matching application wrapper from its repository:
 ```
 
 Replace `rgui` and its build directory with `rstudio` or `gusek` as appropriate.
-Build the native application first. RStudio accepts `-ToolsRoot` and `-RHome`
+Build the native application first. The R IDE accepts `-ToolsRoot` and `-RHome`
 when those dependencies are not registered on the machine. Omitting `-Offline`
 still builds the smaller first-use-download installer.
 

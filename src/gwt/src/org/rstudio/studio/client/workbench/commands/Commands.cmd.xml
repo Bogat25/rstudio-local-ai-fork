@@ -3781,8 +3781,8 @@ See `/src/gwt/tools/i18n-helpers/README.md`.
         windowMode="main"/>
 
    <cmd id="showAboutDialog"
-        label="About RStudio..."
-        menuLabel="A_bout RStudio"
+        label="About R IDE Local AI..."
+        menuLabel="A_bout R IDE Local AI"
         rebindable="false"
         windowMode="main"/>
 
@@ -4504,7 +4504,7 @@ See `/src/gwt/tools/i18n-helpers/README.md`.
         label="Show Splash Screen" />
          
    <cmd id="copyRStudioVersion"
-        label="Copy RStudio Version" />
+        label="Copy R IDE Local AI Version" />
 
    <cmd id="showTrustRequestDialog"
         label="Show Trust Dialog"

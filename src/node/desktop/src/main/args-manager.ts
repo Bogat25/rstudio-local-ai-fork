@@ -76,7 +76,7 @@ export class ArgsManager {
     // display usage help
     if (argv.indexOf(kHelp) > -1) {
       console.log('Options:');
-      console.log('  --version          Display RStudio version');
+      console.log('  --version          Display R IDE Local AI version');
       console.log('  --version-json     Display versions of major components in JSON format');
       console.log('  --run-diagnostics  Run diagnostics and save in a file');
       console.log('  --log-level        Sets the verbosity of the logging');

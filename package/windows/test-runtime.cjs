@@ -119,9 +119,9 @@ const runtime = installed ? sourceRuntime : path.join(test, 'Application with sp
   }
   const consoleInput = page.locator('#rstudio_console_input .ace_text-input');
   await consoleInput.waitFor({ timeout: 30000 });
-  console.log('PASS packaged RStudio opens its R console');
-  await expect(page).toHaveTitle(/RStudio/);
-  console.log('PASS window uses the RStudio product name');
+  console.log('PASS packaged R IDE Local AI opens its R console');
+  await expect(page).toHaveTitle(/R IDE Local AI/);
+  console.log('PASS window uses the R IDE Local AI product name');
   step = 'bundled R execution';
   const rPath = path.join(runtime, 'R').replaceAll('\\', '/');
   await page.evaluate(command => {
