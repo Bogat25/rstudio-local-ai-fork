@@ -29,7 +29,7 @@ Write-Host "Installer test caller elevated: $elevated"
 # Use the production payload and packaging source with a separate identity.
 # An installed RStudio and its registration are never replaced or removed.
 $arguments = @("/DAppVersion=$versionText","/DNumericVersion=$($versionInfo.Numeric)",
-    "/DAppIdValue={{$identifier}","/DAppNameValue=RStudio Test $identifier",
+    "/DAppIdValue={{$identifier}","/DAppNameValue=R IDE Local AI Test $identifier",
     "/DStageDir=$Stage","/DOutputDir=$test")
 if ($Offline) {
     $arguments += Get-OfflineInstallerArguments -CacheDirectory $Cache -OutputDirectory $test -ModelDestination '{app}\work\data\local-assistant\models'
@@ -37,7 +37,7 @@ if ($Offline) {
 $arguments += Join-Path $root 'package\windows\rstudio-ai.iss'
 Invoke-Logged $compiler $arguments $root 'installer-fixture'
 $suffix = if ($Offline) { '-offline' } else { '' }
-$setup = Join-Path $test ("RStudio-$versionText$suffix-setup.exe")
+$setup = Join-Path $test ("R-IDE-Local-AI-$versionText$suffix-setup.exe")
 $passed = 0
 $succeeded = $false
 function Check([string]$Name, [bool]$Condition) {
@@ -56,12 +56,12 @@ try {
     Check 'runtime installs into a path containing spaces' $true
     Check 'per-user uninstall registration' (Test-Path -LiteralPath $registry)
     Check 'registered display version preserves the complete release' ((Get-ItemProperty -LiteralPath $registry -Name DisplayVersion).DisplayVersion -eq $versionText)
-    Check 'installed product uses the RStudio name' ((Get-ItemProperty -LiteralPath $registry -Name DisplayName).DisplayName -like 'RStudio Test *')
-    Check 'installer product metadata uses the RStudio name' ((Get-Item -LiteralPath $setup).VersionInfo.ProductName -like 'RStudio Test *')
+    Check 'installed product uses the R IDE Local AI name' ((Get-ItemProperty -LiteralPath $registry -Name DisplayName).DisplayName -like 'R IDE Local AI Test *')
+    Check 'installer product metadata uses the R IDE Local AI name' ((Get-Item -LiteralPath $setup).VersionInfo.ProductName -like 'R IDE Local AI Test *')
     $setupVersion = (Get-Item -LiteralPath $setup).VersionInfo
     $numericVersion = '{0}.{1}.{2}.{3}' -f $setupVersion.FileMajorPart,$setupVersion.FileMinorPart,$setupVersion.FileBuildPart,$setupVersion.FilePrivatePart
     Check 'installer numeric metadata preserves the Windows revision' ([version]$numericVersion -eq [version]$versionInfo.Numeric)
-    Check 'desktop executable product metadata uses the RStudio name' ((Get-Item -LiteralPath (Join-Path $app 'RStudio\rstudio.exe')).VersionInfo.ProductName -eq 'RStudio')
+    Check 'desktop executable product metadata uses the R IDE Local AI name' ((Get-Item -LiteralPath (Join-Path $app 'RStudio\rstudio.exe')).VersionInfo.ProductName -eq 'R IDE Local AI')
     if ($Offline) {
         Assert-InstalledModels -Directory (Join-Path $app 'work\data\local-assistant\models')
         Check 'both offline models match their size and SHA-256 pins' $true

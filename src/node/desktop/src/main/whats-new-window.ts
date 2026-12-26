@@ -68,7 +68,7 @@ export function showWhatsNewWindow(options: WhatsNewWindowOptions): BrowserWindo
     minWidth: 500,
     minHeight: 400,
     center: true,
-    title: "What's New in RStudio",
+    title: "What's New in R IDE Local AI",
     frame: false,
     show: false,
     parent: options.parent,

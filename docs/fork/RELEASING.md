@@ -1,6 +1,6 @@
 # Windows offline installer releases
 
-RStudio uses the shared [SourceForge release infrastructure](../../release/SOURCEFORGE.md).
+R IDE Local AI uses the shared [SourceForge release infrastructure](../../release/SOURCEFORGE.md).
 Complete the one-time account, project, SSH-key and GitHub environment setup
 in that guide before publishing a new version tag.
 
@@ -26,9 +26,9 @@ credentials are confined to the `sourceforge` GitHub environment.
 .\rstudio.cmd test -Installer -Offline -BuildRoot D:\rstudio-build
 ```
 
-Use the same fork version for the tag and installer. RStudio supports an optional
+Use the same fork version for the tag and installer. R IDE Local AI supports an optional
 fourth numeric Windows revision. A suffix such as `-rc.1` denotes a prerelease.
-The complete installer is named `RStudio-<version>-offline-setup.exe`.
+The complete installer is named `R-IDE-Local-AI-<version>-offline-setup.exe`.
 Omit `-Offline` for the smaller first-use-download installer.
 
 Before tagging, review the actual local validation, licenses and checksums.

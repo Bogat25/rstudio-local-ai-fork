@@ -158,11 +158,11 @@
                            styleName="{style.logo}"
                            width="48"
                            height="48"
-                           altText="RStudio Logo">
+                           altText="R IDE Local AI Logo">
                      <ui:attribute name="altText" key="rStudioLogo"/>
                   </g:Image>
                   <g:HTMLPanel styleName="{style.innerProductInfo}">
-                     <g:Label ui:field="productName" text="RStudio" styleName="{style.productName}"></g:Label>
+                     <g:Label ui:field="productName" text="R IDE Local AI" styleName="{style.productName}"></g:Label>
                      <g:HTMLPanel styleName="{style.productVersion}">
                         <g:InlineLabel styleName="{style.majorVersion}" ui:field="versionMajorLabel"></g:InlineLabel>
                         <g:InlineLabel styleName="{style.buildNumber}" ui:field="versionBuildLabel"></g:InlineLabel>
@@ -185,6 +185,9 @@
                <g:InlineLabel ui:field="supportNotice"></g:InlineLabel>
             </g:HTMLPanel>
             <g:HTMLPanel styleName="{style.trademarkNotice}">
+               <g:InlineLabel
+                  text="This is an independent fork of the open source RStudio IDE. It is not affiliated with or endorsed by Posit Software, PBC. ">
+               </g:InlineLabel>
                <g:InlineLabel
                   text="RStudio, Quarto, and Shiny are registered trademarks of Posit Software, PBC, all rights reserved. See">
                </g:InlineLabel>

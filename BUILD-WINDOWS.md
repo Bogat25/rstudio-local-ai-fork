@@ -55,7 +55,7 @@ Only processes belonging to this build root are stopped before relinking.
 | `full`, `quick` | `build` and synchronized `tree` |
 | `fetch` | verified `cache`, per-user compiler in `tools` |
 | `package` | `dist`, `RStudio-portable.zip` and `.sha256` |
-| `installer -Offline -Version 0.1.0` | `installer\RStudio-0.1.0-offline-setup.exe` and `.sha256` |
+| `installer -Offline -Version 0.1.0` | `installer\R-IDE-Local-AI-0.1.0-offline-setup.exe` and `.sha256` |
 | `test` | test output under `logs` |
 
 The portable layout contains `RStudio`, a copied `R` runtime with its licenses,
