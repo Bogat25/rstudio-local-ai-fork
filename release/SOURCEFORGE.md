@@ -181,9 +181,10 @@ The workflow:
    SourceForge using rsync over pinned-host SSH. GitHub Actions/cache quotas
    still apply; SourceForge's free file hosting does not change GitHub's quotas.
 5. Downloads the public mirror copies and verifies their full SHA-256 hashes.
-   Mirror availability can lag behind upload, so verification retries before
-   publication. Large downloads make this phase take longer than uploading a
-   small online installer.
+   Mirror availability can lag behind upload, so verification retries for up to
+   75 minutes for each file. A mirror slower than 2 MiB/s is dropped, and the
+   download continues from another one. Large downloads make this phase take
+   longer than uploading a small online installer.
 6. Selects the new stable EXE as the default Windows download, then removes
    superseded files in its own channel. Older queued tags cannot replace a newer
    version. Publishing jobs are serialized per repository.
