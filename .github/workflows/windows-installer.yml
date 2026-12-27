@@ -160,6 +160,23 @@ jobs:
         timeout-minutes: 10
         run: .\rstudio.cmd test -BuildRoot $env:BUILD_ROOT -ToolsRoot $env:RSTUDIO_TOOLS_ROOT
 
+      # The installer check compiles a second offline installer and installs it.
+      # The build output and the image's Android SDK are not used from here on.
+      - name: Free disk space for the installer checks
+        timeout-minutes: 20
+        run: |
+          . .\rstudio.ps1 -BuildRoot $env:BUILD_ROOT -ToolsRoot $env:RSTUDIO_TOOLS_ROOT
+          function Get-FreeGB { [math]::Round([IO.DriveInfo]::new([IO.Path]::GetPathRoot($BuildRoot)).AvailableFreeSpace / 1GB, 1) }
+          Write-Host "Free before cleanup: $(Get-FreeGB) GB"
+          Stop-BuildProcesses
+          foreach ($path in $Tree,$Build) { Remove-Generated $path }
+          Write-Host "Free without the build output: $(Get-FreeGB) GB"
+          if (Test-Path -LiteralPath 'C:\Android') { cmd.exe /d /c 'rd /s /q C:\Android' }
+          $free = Get-FreeGB
+          Write-Host "Free without the Android SDK: $free GB"
+          if ($free -lt 14) { throw "The installer checks need 14 GB of free disk space, but only $free GB is available." }
+          $global:LASTEXITCODE = 0
+
       - name: Check installer launch, upgrades and removal
         timeout-minutes: 40
         run: |
