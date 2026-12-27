@@ -22,7 +22,15 @@ Get-ChildItem -LiteralPath $staging -Recurse -File | Where-Object {
     $_.Extension -eq '.dll' -or $_.Name -eq 'llama-server.exe' -or $_.Name -like 'LICENSE*'
 } | ForEach-Object { Copy-Item -LiteralPath $_.FullName -Destination (Join-Path $Destination $_.Name) -Force }
 if (-not (Test-Path -LiteralPath (Join-Path $Destination 'llama-server.exe'))) { throw 'The archive has no llama-server executable.' }
-Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/ggml-org/llama.cpp/b11153/LICENSE' -OutFile (Join-Path $Destination 'LICENSE-llama.cpp')
+for ($attempt = 1; ; $attempt++) {
+    try {
+        Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/ggml-org/llama.cpp/b11153/LICENSE' -OutFile (Join-Path $Destination 'LICENSE-llama.cpp')
+        break
+    } catch {
+        if ($attempt -ge 5) { throw }
+        Start-Sleep -Seconds (5 * $attempt)
+    }
+}
 Set-Content -LiteralPath (Join-Path $Destination '.llama-build') -Value "b11153 CPU x64`n$expected" -Encoding ascii
 # Only the uniquely created temporary staging directory is removed.
 $resolvedStaging = [IO.Path]::GetFullPath($staging)
