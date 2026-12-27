@@ -161,7 +161,11 @@ def set_windows_default(project: str, channel: str, version: str, filename: str,
     try:
         with urllib.request.urlopen(request, timeout=60) as response:
             result = json.load(response)
-    except (OSError, ValueError, urllib.error.URLError):
+    except urllib.error.HTTPError as error:
+        hint = " Check the SOURCEFORGE_API_KEY secret." if error.code in (401, 403) else ""
+        raise ReleaseError(f"SourceForge default-download API returned HTTP {error.code}; "
+                           f"older installers were preserved.{hint}") from None
+    except (OSError, ValueError):
         raise ReleaseError("SourceForge default-download API failed; older installers were preserved.") from None
     defaults = str(result.get("result", {}).get("x_sf", {}).get("default", ""))
     if result.get("error") or "windows" not in [part.strip() for part in defaults.split(",")]:
@@ -319,7 +323,7 @@ def main() -> int:
             raise ReleaseError("Artifact, notes, version, and source are required.")
         manifest, files = local_manifest(args.artifact, args.notes, args.version, args.source)
         key = os.environ.pop("SOURCEFORGE_SSH_KEY")
-        api_key = os.environ.pop("SOURCEFORGE_API_KEY")
+        api_key = os.environ.pop("SOURCEFORGE_API_KEY").strip()
         with tempfile.TemporaryDirectory(prefix="sourceforge-release-") as directory:
             remote = OpenSshRemote(project, username, key, Path(directory))
             url = publish(project, manifest, files, remote, api_key=api_key)
