@@ -256,6 +256,11 @@ class PublishingTests(unittest.TestCase):
             with self.assertRaises(sf.ReleaseError) as error:
                 sf.set_windows_default('test-project','stable','1.2.3','fixture.exe','API fixture')
         self.assertNotIn('API fixture',str(error.exception))
+        refused=urllib.error.HTTPError('https://example.invalid/API fixture',401,'API fixture',{},io.BytesIO(b'API fixture'))
+        with patch.object(sf.urllib.request,'urlopen',side_effect=refused):
+            with self.assertRaisesRegex(sf.ReleaseError,'HTTP 401.*SOURCEFORGE_API_KEY') as error:
+                sf.set_windows_default('test-project','stable','1.2.3','fixture.exe','API fixture')
+        self.assertNotIn('API fixture',str(error.exception))
 
     def test_cleanup_failure_is_retained_for_safe_retry(self):
         remote=MemoryRemote(self.older())
