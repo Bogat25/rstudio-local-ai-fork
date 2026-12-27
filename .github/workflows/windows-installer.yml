@@ -14,7 +14,8 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  BUILD_ROOT: C:\rstudio-build
+  # The image's C: drive is too small for the offline installer checks.
+  BUILD_ROOT: D:\rstudio-build
   RSTUDIO_TOOLS_ROOT: C:\rstudio-tools
   PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
 
@@ -34,6 +35,17 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+
+      # Models, build output, two offline installers and a test installation.
+      - name: Check the free disk space
+        run: |
+          foreach ($drive in [IO.DriveInfo]::GetDrives() | Where-Object IsReady) {
+            Write-Host "$($drive.Name) $([math]::Floor($drive.AvailableFreeSpace / 1GB)) GB free"
+          }
+          $build = [IO.DriveInfo]::new([IO.Path]::GetPathRoot($env:BUILD_ROOT))
+          if (-not $build.IsReady -or $build.AvailableFreeSpace -lt 35GB) {
+            throw "The build needs 35 GB of free disk space on $($build.Name)"
+          }
 
       - name: Validate the version tag
         id: version
@@ -159,23 +171,6 @@ jobs:
       - name: Check assistant protocols and workflow safety
         timeout-minutes: 10
         run: .\rstudio.cmd test -BuildRoot $env:BUILD_ROOT -ToolsRoot $env:RSTUDIO_TOOLS_ROOT
-
-      # The installer check compiles a second offline installer and installs it.
-      # The build output and the image's Android SDK are not used from here on.
-      - name: Free disk space for the installer checks
-        timeout-minutes: 20
-        run: |
-          . .\rstudio.ps1 -BuildRoot $env:BUILD_ROOT -ToolsRoot $env:RSTUDIO_TOOLS_ROOT
-          function Get-FreeGB { [math]::Round([IO.DriveInfo]::new([IO.Path]::GetPathRoot($BuildRoot)).AvailableFreeSpace / 1GB, 1) }
-          Write-Host "Free before cleanup: $(Get-FreeGB) GB"
-          Stop-BuildProcesses
-          foreach ($path in $Tree,$Build) { Remove-Generated $path }
-          Write-Host "Free without the build output: $(Get-FreeGB) GB"
-          if (Test-Path -LiteralPath 'C:\Android') { cmd.exe /d /c 'rd /s /q C:\Android' }
-          $free = Get-FreeGB
-          Write-Host "Free without the Android SDK: $free GB"
-          if ($free -lt 14) { throw "The installer checks need 14 GB of free disk space, but only $free GB is available." }
-          $global:LASTEXITCODE = 0
 
       - name: Check installer launch, upgrades and removal
         timeout-minutes: 40
